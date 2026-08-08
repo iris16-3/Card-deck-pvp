@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a0c10">
+<title>Card Arena — Forge</title>
+<style>
+:root {
+  --void: #0a0c10;
+  --slate: #14171f;
+  --steel: #1c2029;
+  --line: #282d38;
+  --line-bright: #3a4152;
+  --ink: #ece7da;
+  --ink-dim: #98938a;
+  --ink-faint: #56534c;
+  --ember: #d99433;
+  --ember-bright: #eeab4f;
+  --ember-soft: rgba(217,148,51,0.14);
+  --signal: #d1495b;
+  --signal-soft: rgba(209,73,91,0.14);
+  --heal: #5cc98a;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: 'SF Mono', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--void);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+input, textarea { font-family: inherit; font-size: 15px; color: var(--ink); }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; }
+p { margin: 0; }
+
+#app {
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--void);
+  position: relative;
+  padding-bottom: 24px;
+}
+
+@media (min-width: 560px) {
+  body { background: #050608; }
+  #app { box-shadow: 0 0 80px rgba(0,0,0,0.55); }
+}
+
+/* Nav */
+.top-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  gap: 8px;
+  padding: 14px 16px 10px;
+  background: var(--void);
+}
+.nav-btn {
+  flex: 1;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--slate);
+  color: var(--ink-dim);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.nav-btn.active {
+  background: var(--ember-soft);
+  border-color: var(--ember);
+  color: var(--ember-bright);
+}
+
+/* View header */
+.view-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 12px 16px;
+}
+.view-header h1 {
+  flex: 1;
+  font-size: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 4px;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 17px;
+  color: var(--ink-dim);
+  flex-shrink: 0;
+}
+.icon-btn:active { background: var(--steel); }
+.icon-btn.danger { color: var(--signal); }
+
+.text-btn { font-size: 15px; font-weight: 600; padding: 8px 10px; flex-shrink: 0; }
+.text-btn.accent { color: var(--ember-bright); }
+
+/* Buttons */
+.btn-primary {
+  background: var(--ember);
+  color: #1a1206;
+  padding: 13px 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+}
+.btn-primary:active { background: var(--ember-bright); }
+.btn-primary:disabled { opacity: 0.4; pointer-events: none; }
+
+.btn-secondary {
+  background: var(--steel);
+  border: 1px solid var(--line-bright);
+  color: var(--ink);
+  padding: 13px 20px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 15px;
+  text-align: center;
+}
+
+.btn-block { width: 100%; }
+.btn-fab {
+  position: sticky;
+  bottom: 16px;
+  display: block;
+  margin: 22px 16px 0;
+  width: calc(100% - 32px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+/* Cards / list items */
+.list { display: flex; flex-direction: column; gap: 8px; padding: 0 16px; }
+
+.list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--slate);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 10px 10px 12px;
+}
+.list-item-body { flex: 1; min-width: 0; }
+.list-item-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list-item-sub {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.list-item-actions { display: flex; gap: 2px; flex-shrink: 0; }
+
+/* Cards that represent an actual game card get a die-cut corner */
+.clip-corner { clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%); }
+.clip-corner-sm { clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%); }
+
+.card-list-item { border-radius: 0; }
+
+.deck-swatch {
+  width: 42px;
+  height: 42px;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.badge-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.badge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  background: var(--steel);
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+}
+
+.empty-state { padding: 64px 24px; text-align: center; color: var(--ink-dim); }
+.empty-state p { font-size: 14px; line-height: 1.6; }
+.empty-hint { color: var(--ink-faint); font-size: 13px; padding: 6px 0 2px; }
+
+/* Forms */
+.form-section { padding: 4px 16px 22px; }
+.section-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-dim);
+  margin: 0 0 12px;
+}
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-title-row .section-title { margin: 0; }
+
+.field { margin-bottom: 0; }
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.field-hint { font-size: 12px; color: var(--ink-faint); margin: -8px 0 14px; line-height: 1.5; }
+
+.input {
+  width: 100%;
+  padding: 11px 12px;
+  background: var(--void);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+  display: block;
+}
+.input:focus { outline: none; border-color: var(--ember); }
+.input.mono { font-family: var(--font-mono); }
+.textarea { min-height: 76px; resize: vertical; }
+
+select.input {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-dim) 50%), linear-gradient(135deg, var(--ink-dim) 50%, transparent 50%);
+  background-position: calc(100% - 18px) center, calc(100% - 13px) center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+  cursor: pointer;
+}
+select.input option { background: var(--slate); color: var(--ink); }
+
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+
+/* Appearance */
+.appearance-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.color-field { margin: 0; }
+input[type=color] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  background: var(--void);
+  cursor: pointer;
+}
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: none; border-radius: 5px; }
+
+.card-preview {
+  border: 2px solid;
+  padding: 20px 16px;
+  text-align: center;
+}
+.preview-name { font-family: var(--font-display); font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+.preview-desc { font-size: 13px; opacity: 0.75; }
+
+/* Resource rows inside card editor */
+.resource-field-block { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.resource-field-block:last-child { border-bottom: none; }
+.resource-field-name {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin-bottom: 8px;
+}
+
+/* Effects */
+.effect-title { font-family: var(--font-body); font-weight: 700; font-size: 14px; color: var(--ink); }
+.effect-type-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.effect-type-btn {
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--void);
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.effect-type-btn.active {
+  background: var(--ember-soft);
+  border-color: var(--ember);
+  color: var(--ember-bright);
+}
+
+/* Play mode */
+.toggle-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.toggle-btn {
+  flex: 1;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--slate);
+  color: var(--ink-dim);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.toggle-btn.active {
+  background: var(--ember-soft);
+  border-color: var(--ember);
+  color: var(--ember-bright);
+}
+
+.deck-picker-empty {
+  border: 1px dashed var(--line-bright);
+  border-radius: var(--radius);
+  padding: 16px;
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.list-item.selected { border-color: var(--ember); background: var(--ember-soft); }
+
+.draft-card { cursor: pointer; transition: box-shadow 0.15s ease; }
+.draft-card.selected { box-shadow: 0 0 0 2px var(--ember); }
+.draft-check {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: rgba(0,0,0,0.15);
+  color: transparent;
+}
+.draft-card.selected .draft-check {
+  background: var(--ember);
+  border-color: var(--ember);
+  color: #1a1206;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6,7,10,0.7);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  background: var(--slate);
+  border: 1px solid var(--line-bright);
+  border-radius: 16px 16px 0 0;
+  padding: 20px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.modal-title { font-size: 18px; font-weight: 600; margin: 0 0 16px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+.modal-actions > * { flex: 1; }
+.battle-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: var(--void);
+}
+.battle-half {
+  flex: 1 1 50%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 12px;
+  gap: 6px;
+}
+.battle-half:first-child { border-bottom: 1px solid var(--line-bright); }
+.battle-half.rotated { transform: rotate(180deg); }
+.top-nav.hidden { display: none; }
+
+.battle-hp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.floating-number {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+  z-index: 10;
+  animation: floatUp 1.1s ease forwards;
+}
+.floating-number-main {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: 0.02em;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+  white-space: nowrap;
+}
+.floating-number.damage .floating-number-main,
+.floating-number.crit .floating-number-main { color: var(--signal); }
+.floating-number.heal .floating-number-main { color: var(--heal); }
+.floating-number-crit {
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ember-bright);
+  margin-top: 2px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.7);
+}
+@keyframes floatUp {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  30% { transform: translate(-50%, -55%) scale(1); }
+  75% { opacity: 1; transform: translate(-50%, -80%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -100%) scale(0.9); }
+}
+.battle-hp-bar-track {
+  width: 100%;
+  max-width: 340px;
+  height: 14px;
+  background: var(--void);
+  border: 1px solid var(--line-bright);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.battle-hp-bar-fill { height: 100%; transition: width 0.2s ease; }
+.battle-hp-value { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+
+.battle-hand { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; }
+.hand-card {
+  flex: 0 0 72px;
+  height: 92px;
+  border: 2px solid;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.hand-card-name {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.hand-card-cost {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  align-self: flex-end;
+  background: rgba(0,0,0,0.2);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.hand-card-empty { border: 1px dashed var(--line); background: transparent !important; }
+.hand-card.playable { cursor: pointer; }
+.hand-card.playable:active { transform: scale(0.96); }
+.hand-card.unaffordable { opacity: 0.35; }
+@keyframes cardPlayOut {
+  0% { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(0.78) translateY(-14px); }
+}
+.hand-card.playing-out { animation: cardPlayOut 0.3s ease forwards; pointer-events: none; }
+@keyframes cardEnter {
+  0% { opacity: 0; transform: scale(0.82) translateY(8px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.hand-card.entering { animation: cardEnter 0.32s ease; }
+
+.battle-panel-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.battle-player-label { font-size: 12px; font-weight: 700; color: var(--ink-dim); }
+.turn-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ember-bright);
+  background: var(--ember-soft);
+  border: 1px solid var(--ember);
+  border-radius: 20px;
+  padding: 2px 8px;
+}
+.battle-stats { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.stat-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  background: var(--slate);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 4px 10px;
+}
+.stat-chip .stat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; color: var(--ink-dim); text-transform: uppercase; }
+.stat-chip .stat-value { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--ink); }
+.battle-actions { display: flex; gap: 8px; }
+.battle-actions > button { flex: 1; padding: 10px; font-size: 13px; }
+.history-tab {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  background: var(--slate);
+  border: 1px solid var(--line-bright);
+  border-left: none;
+  border-radius: 0 10px 10px 0;
+  padding: 14px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  z-index: 200;
+}
+.history-panel-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(6,7,10,0.7);
+  z-index: 200;
+}
+.history-panel {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: min(320px, 85vw);
+  background: var(--slate);
+  border-right: 1px solid var(--line-bright);
+  display: flex;
+  flex-direction: column;
+  animation: historySlideIn 0.22s ease;
+  z-index: 201;
+}
+@keyframes historySlideIn {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.history-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.history-panel-header h2 { font-size: 17px; }
+.history-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 16px 16px;
+}
+.history-entry {
+  font-size: 13px;
+  color: var(--ink-dim);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  line-height: 1.4;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav class="top-nav">
+    <button class="nav-btn active" data-mode="create">Create</button>
+    <button class="nav-btn" data-mode="play">Play</button>
+  </nav>
+  <main id="view-root"></main>
+</div>
+<script>
+// ============================================================
+// STATE & STORAGE
+// ============================================================
+const STORAGE_KEY = 'cardArena_data_v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return { decks: [] };
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed.decks)) return { decks: [] };
+    return parsed;
+  } catch (e) {
+    console.error('Failed to load saved data, starting fresh.', e);
+    return { decks: [] };
+  }
+}
+
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+  } catch (e) {
+    console.error('Failed to save data.', e);
+  }
+}
+
+const state = {
+  data: loadData(),
+  mode: 'create',        // 'create' | 'play'
+  view: 'deckList',      // 'deckList' | 'deckSettings' | 'cardList' | 'cardEditor'
+  activeDeckId: null,
+  activeCardId: null,
+  resourceModalOpen: false,
+  editingResourceId: null,
+  draftCardEffects: [],  // working copy of the card-being-edited's effects list
+  effectModalOpen: false,
+  draftEffect: null,     // { id, type, config } while the effect modal is open
+  editingEffectId: null,
+
+  // Play mode
+  playView: 'setup',     // 'setup' | 'draftHand' | 'ready'
+  playSetup: {
+    player1DeckId: null,
+    player2DeckId: null,
+    turnLimitEnabled: false,
+    turnLimitValue: 10,
+    player1Hand: null,
+    player2Hand: null
+  },
+  draftHand: null,        // { playerIndex, pool, selectedIndices } while drafting a starting hand
+  battle: null,           // built once both hands are confirmed
+  deckPickerOpen: false,
+  deckPickerForPlayer: null,
+  activeEffectsOpen: false,
+  activeEffectsPlayerIndex: null,
+  cardAnimation: null,     // { phase: 'out'|'empty'|'in', playerIndex, handIndex } while a card play is animating
+  floatingNumbers: [],     // [{ id, playerIndex, text, variant }] transient damage/heal popups
+  historyOpen: false
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function genId() {
+  return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+}
+
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function truncate(str, len) {
+  if (!str) return '';
+  return str.length > len ? str.slice(0, len).trim() + '…' : str;
+}
+
+function numOr(val, fallback) {
+  const n = parseFloat(val);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function intOr(val, fallback) {
+  const n = parseInt(val, 10);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+// ============================================================
+// DATA: DECKS
+// ============================================================
+function getDeck(deckId) {
+  return state.data.decks.find(d => d.id === deckId);
+}
+
+function createDeck(name) {
+  const deck = {
+    id: genId(),
+    name: name || 'New Deck',
+    createdAt: Date.now(),
+    baseStats: { hp: 100, attack: 10, critRate: 5, critDamage: 150, turnEnergy: 5 },
+    appearance: { bgColor: '#1c2029', textColor: '#ece7da', outlineColor: '#d99433' },
+    resources: [],
+    cards: []
+  };
+  state.data.decks.unshift(deck);
+  saveData();
+  return deck;
+}
+
+function updateDeck(deckId, updates) {
+  const deck = getDeck(deckId);
+  if (!deck) return;
+  Object.assign(deck, updates);
+  saveData();
+}
+
+function deleteDeck(deckId) {
+  state.data.decks = state.data.decks.filter(d => d.id !== deckId);
+  saveData();
+}
+
+// ============================================================
+// DATA: RESOURCES
+// ============================================================
+function addResource(deckId, name, maxStacks) {
+  const deck = getDeck(deckId);
+  if (!deck) return;
+  const resource = { id: genId(), name, maxStacks };
+  deck.resources.unshift(resource);
+  // Every existing card automatically gains fields for the new resource.
+  deck.cards.forEach(card => {
+    card.resourceCosts[resource.id] = 0;
+    card.resourceGains[resource.id] = 0;
+  });
+  saveData();
+  return resource;
+}
+
+function updateResource(deckId, resourceId, updates) {
+  const deck = getDeck(deckId);
+  if (!deck) return;
+  const res = deck.resources.find(r => r.id === resourceId);
+  if (!res) return;
+  Object.assign(res, updates);
+  saveData();
+}
+
+function deleteResource(deckId, resourceId) {
+  const deck = getDeck(deckId);
+  if (!deck) return;
+  deck.resources = deck.resources.filter(r => r.id !== resourceId);
+  // Cascade: strip the resource from every card in the deck.
+  deck.cards.forEach(card => {
+    delete card.resourceCosts[resourceId];
+    delete card.resourceGains[resourceId];
+  });
+  saveData();
+}
+
+// ============================================================
+// EFFECTS: labels, descriptions, defaults.
+// Data-driven by design — each type is just a key + a config shape,
+// so the battle engine (later phase) can dispatch on effect.type
+// without new types requiring engine rewrites.
+// ============================================================
+const EFFECT_TYPE_LABELS = {
+  damage: 'Damage',
+  heal: 'Heal',
+  hpCost: 'HP Cost',
+  nextAttackBuff: 'Next Attack Buff',
+  statBuff: 'Stat Buff',
+  debuff: 'Debuff',
+  dodge: 'Dodge'
+};
+
+const SCALE_STAT_LABELS = { attack: 'Attack', maxHp: 'Max HP', currentHp: 'Current HP' };
+const BUFF_STAT_LABELS = { attack: 'Attack', hp: 'HP', critRate: 'Crit Rate', critDamage: 'Crit Damage' };
+const DEBUFF_TYPE_LABELS = {
+  healReduction: 'Heal Reduction',
+  damageReduction: 'Damage Reduction',
+  attackReduction: 'Current Attack Reduction',
+  critRateReduction: 'Crit Rate Reduction',
+  critDamageReduction: 'Crit Damage Reduction',
+  dodgeReduction: 'Dodge Chance Reduction'
+};
+
+function effectTypeLabel(type) {
+  return EFFECT_TYPE_LABELS[type] || type;
+}
+
+function defaultConfigForType(type) {
+  switch (type) {
+    case 'damage': return { percent: 100, scalesFrom: 'attack' };
+    case 'heal': return { percent: 50, scalesFrom: 'maxHp' };
+    case 'hpCost': return { mode: 'flat', amount: 10 };
+    case 'nextAttackBuff': return { increasePercent: 50, attackCount: 1 };
+    case 'statBuff': return { stat: 'attack', mode: 'flat', amount: 10, durationType: 'turns', durationValue: 1 };
+    case 'debuff': return { debuffType: 'damageReduction', percent: 20, durationType: 'turns', durationValue: 1 };
+    case 'dodge': return { chancePercent: 25, recoveryTarget: 'previousCard' };
+    default: return {};
+  }
+}
+
+function durationPhrase(durationType, durationValue) {
+  return durationType === 'turns'
+    ? `${durationValue} turn${durationValue === 1 ? '' : 's'}`
+    : `${durationValue} card use${durationValue === 1 ? '' : 's'}`;
+}
+
+function describeEffect(effect) {
+  const c = effect.config || {};
+  switch (effect.type) {
+    case 'damage':
+      return `${c.percent}% of ${SCALE_STAT_LABELS[c.scalesFrom] || c.scalesFrom}`;
+    case 'heal':
+      return `${c.percent}% of ${SCALE_STAT_LABELS[c.scalesFrom] || c.scalesFrom}`;
+    case 'hpCost':
+      return c.mode === 'percent' ? `${c.amount}% of Max HP` : `${c.amount} flat HP`;
+    case 'nextAttackBuff':
+      return `+${c.increasePercent}% damage, next ${c.attackCount} attack${c.attackCount === 1 ? '' : 's'}`;
+    case 'statBuff': {
+      const sign = c.amount >= 0 ? '+' : '';
+      const amountStr = c.mode === 'percent' ? `${sign}${c.amount}%` : `${sign}${c.amount}`;
+      return `${BUFF_STAT_LABELS[c.stat] || c.stat} ${amountStr} for ${durationPhrase(c.durationType, c.durationValue)}`;
+    }
+    case 'debuff':
+      return `${DEBUFF_TYPE_LABELS[c.debuffType] || c.debuffType} -${c.percent}% for ${durationPhrase(c.durationType, c.durationValue)}`;
+    case 'dodge':
+      return `${c.chancePercent}% chance — restores damage from ${c.recoveryTarget === 'previousTurn' ? "enemy's last turn" : "enemy's last card"}`;
+    default:
+      return '';
+  }
+}
+
+// ============================================================
+// RENDER: DECK LIST
+// ============================================================
+function renderDeckList() {
+  const decks = state.data.decks;
+  const listHtml = decks.length === 0 ? `
+    <div class="empty-state">
+      <p>No decks yet.<br>Forge your first one to start building cards.</p>
+    </div>
+  ` : `
+    <div class="list">
+      ${decks.map(deck => `
+        <div class="list-item">
+          <div class="deck-swatch clip-corner-sm" style="background:${deck.appearance.bgColor}; border-color:${deck.appearance.outlineColor}; color:${deck.appearance.textColor}">
+            ${escapeHtml(deck.name.trim().slice(0, 2).toUpperCase() || 'DK')}
+          </div>
+          <div class="list-item-body" data-action="open-deck" data-deck-id="${deck.id}">
+            <div class="list-item-title">${escapeHtml(deck.name)}</div>
+            <div class="list-item-sub">${deck.cards.length} card${deck.cards.length === 1 ? '' : 's'} · ${deck.resources.length} resource${deck.resources.length === 1 ? '' : 's'}</div>
+          </div>
+          <div class="list-item-actions">
+            <button class="icon-btn" data-action="edit-deck" data-deck-id="${deck.id}" aria-label="Edit deck settings">✎</button>
+            <button class="icon-btn danger" data-action="delete-deck" data-deck-id="${deck.id}" aria-label="Delete deck">🗑</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  return `
+    <div class="view-header"><h1>Decks</h1></div>
+    ${listHtml}
+    <button class="btn-primary btn-fab" data-action="new-deck">+ New Deck</button>
+  `;
+}
+
+// ============================================================
+// RENDER: DECK SETTINGS
+// ============================================================
+function renderDeckSettings() {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) { state.view = 'deckList'; return renderDeckList(); }
+  const s = deck.baseStats;
+  const a = deck.appearance;
+
+  return `
+    <div class="view-header">
+      <button class="icon-btn" data-action="back-to-decks" aria-label="Back">←</button>
+      <h1>Deck Settings</h1>
+      <button class="text-btn accent" data-action="save-deck">Save</button>
+    </div>
+
+    <div class="form-section">
+      <label class="field-label">Deck Name</label>
+      <input type="text" id="input-deckName" class="input" value="${escapeHtml(deck.name)}" placeholder="My Deck">
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Base Stats</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">HP</label>
+          <input type="number" id="input-baseHp" class="input mono" value="${s.hp}" min="1">
+        </div>
+        <div class="field">
+          <label class="field-label">Attack</label>
+          <input type="number" id="input-baseAttack" class="input mono" value="${s.attack}" min="0">
+        </div>
+        <div class="field">
+          <label class="field-label">Crit Rate (%)</label>
+          <input type="number" id="input-baseCritRate" class="input mono" value="${s.critRate}" min="0">
+        </div>
+        <div class="field">
+          <label class="field-label">Crit Damage (%)</label>
+          <input type="number" id="input-baseCritDamage" class="input mono" value="${s.critDamage}" min="0">
+        </div>
+        <div class="field">
+          <label class="field-label">Turn Energy</label>
+          <input type="number" id="input-turnEnergy" class="input mono" value="${s.turnEnergy}" min="0">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Appearance</h2>
+      <div class="appearance-row">
+        <div class="color-field">
+          <label class="field-label">Background</label>
+          <input type="color" id="input-bgColor" value="${a.bgColor}">
+        </div>
+        <div class="color-field">
+          <label class="field-label">Text</label>
+          <input type="color" id="input-textColor" value="${a.textColor}">
+        </div>
+        <div class="color-field">
+          <label class="field-label">Outline</label>
+          <input type="color" id="input-outlineColor" value="${a.outlineColor}">
+        </div>
+      </div>
+      <div id="card-preview" class="card-preview clip-corner" style="background:${a.bgColor}; color:${a.textColor}; border-color:${a.outlineColor}">
+        <div class="preview-name">${escapeHtml(deck.name) || 'Card Name'}</div>
+        <div class="preview-desc">Sample card text appears like this.</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="section-title-row">
+        <h2 class="section-title">Resources</h2>
+        <button class="text-btn accent" data-action="add-resource">+ Resource</button>
+      </div>
+      ${deck.resources.length === 0 ? '<p class="empty-hint">No resources yet — e.g. Mana, Rage, Poison.</p>' : `
+        <div class="list" style="padding:0;">
+          ${deck.resources.map(r => `
+            <div class="list-item">
+              <div class="list-item-body">
+                <div class="list-item-title">${escapeHtml(r.name)}</div>
+                <div class="list-item-sub">Max ${r.maxStacks} stacks</div>
+              </div>
+              <div class="list-item-actions">
+                <button class="icon-btn" data-action="edit-resource" data-resource-id="${r.id}" aria-label="Edit resource">✎</button>
+                <button class="icon-btn danger" data-action="delete-resource" data-resource-id="${r.id}" aria-label="Delete resource">🗑</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+
+    <div class="form-section" style="padding-top:0;">
+      <button class="btn-secondary btn-block" data-action="open-deck" data-deck-id="${deck.id}">View Cards (${deck.cards.length})</button>
+    </div>
+
+    ${state.resourceModalOpen ? renderResourceModal() : ''}
+  `;
+}
+
+function renderResourceModal() {
+  const deck = getDeck(state.activeDeckId);
+  const isNew = !state.editingResourceId;
+  const res = isNew ? { name: '', maxStacks: 10 } : deck.resources.find(r => r.id === state.editingResourceId);
+  return `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2 class="modal-title">${isNew ? 'New Resource' : 'Edit Resource'}</h2>
+        <label class="field-label">Name</label>
+        <input type="text" id="input-resourceName" class="input" value="${escapeHtml(res.name)}" placeholder="Mana">
+        <label class="field-label">Maximum Stacks</label>
+        <input type="number" id="input-resourceMax" class="input mono" value="${res.maxStacks}" min="1">
+        <div class="modal-actions">
+          <button class="btn-secondary" data-action="close-modal">Cancel</button>
+          <button class="btn-primary" data-action="save-resource">Save</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// RENDER: CARD LIST
+// ============================================================
+function renderCardList() {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) { state.view = 'deckList'; return renderDeckList(); }
+
+  const listHtml = deck.cards.length === 0 ? `
+    <div class="empty-state"><p>No cards yet.<br>Add one to start building this deck.</p></div>
+  ` : `
+    <div class="list">
+      ${deck.cards.map(card => `
+        <div class="list-item card-list-item clip-corner">
+          <div class="list-item-body" data-action="edit-card" data-card-id="${card.id}">
+            <div class="list-item-title">${escapeHtml(card.name)}</div>
+            ${card.description ? `<div class="list-item-sub">${escapeHtml(truncate(card.description, 64))}</div>` : ''}
+            <div class="badge-row">
+              <span class="badge">${card.copies} cop${card.copies === 1 ? 'y' : 'ies'}</span>
+              <span class="badge">${card.energyCost} energy</span>
+            </div>
+          </div>
+          <div class="list-item-actions">
+            <button class="icon-btn danger" data-action="delete-card" data-card-id="${card.id}" aria-label="Delete card">🗑</button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  return `
+    <div class="view-header">
+      <button class="icon-btn" data-action="back-to-decks" aria-label="Back">←</button>
+      <h1>${escapeHtml(deck.name)}</h1>
+      <button class="icon-btn" data-action="edit-deck" data-deck-id="${deck.id}" aria-label="Deck settings">⚙</button>
+    </div>
+    ${listHtml}
+    <button class="btn-primary btn-fab" data-action="new-card">+ Card</button>
+  `;
+}
+
+// ============================================================
+// RENDER: CARD EDITOR (general, copies, energy, resources, effects)
+// ============================================================
+function renderCardEditor() {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) { state.view = 'deckList'; return renderDeckList(); }
+  const isNew = !state.activeCardId;
+  const card = isNew ? null : deck.cards.find(c => c.id === state.activeCardId);
+  if (!isNew && !card) { state.view = 'cardList'; return renderCardList(); }
+  const c = card || { name: '', description: '', copies: 1, energyCost: 0, energyGain: 0, resourceCosts: {}, resourceGains: {} };
+
+  const resourcesHtml = deck.resources.length === 0 ? '' : `
+    <div class="form-section">
+      <h2 class="section-title">Resources</h2>
+      ${deck.resources.map(r => `
+        <div class="resource-field-block">
+          <div class="resource-field-name">${escapeHtml(r.name)}</div>
+          <div class="field-grid">
+            <div class="field">
+              <label class="field-label">Cost</label>
+              <input type="number" class="input mono resource-cost-input" data-resource-id="${r.id}" value="${c.resourceCosts[r.id] ?? 0}" min="0">
+            </div>
+            <div class="field">
+              <label class="field-label">Gain</label>
+              <input type="number" class="input mono resource-gain-input" data-resource-id="${r.id}" value="${c.resourceGains[r.id] ?? 0}" min="0">
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  const effects = state.draftCardEffects;
+  const effectsHtml = `
+    <div class="form-section">
+      <div class="section-title-row">
+        <h2 class="section-title">Effects</h2>
+        <button class="text-btn accent" data-action="add-effect">+ Effect</button>
+      </div>
+      ${effects.length === 0 ? '<p class="empty-hint">No effects yet — add damage, healing, buffs, debuffs, or dodge.</p>' : `
+        <div class="list" style="padding:0;">
+          ${effects.map(effect => `
+            <div class="list-item">
+              <div class="list-item-body" data-action="edit-effect" data-effect-id="${effect.id}">
+                <div class="effect-title">${escapeHtml(effectTypeLabel(effect.type))}</div>
+                <div class="list-item-sub">${escapeHtml(describeEffect(effect))}</div>
+              </div>
+              <div class="list-item-actions">
+                <button class="icon-btn danger" data-action="delete-effect" data-effect-id="${effect.id}" aria-label="Delete effect">🗑</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+  `;
+
+  return `
+    <div class="view-header">
+      <button class="icon-btn" data-action="back-to-cards" aria-label="Back">←</button>
+      <h1>${isNew ? 'New Card' : 'Edit Card'}</h1>
+      <button class="text-btn accent" data-action="save-card">Save</button>
+    </div>
+
+    <div class="form-section">
+      <label class="field-label">Name</label>
+      <input type="text" id="input-cardName" class="input" value="${escapeHtml(c.name)}" placeholder="Fireball">
+      <label class="field-label">Description</label>
+      <textarea id="input-cardDesc" class="input textarea" placeholder="What this card does...">${escapeHtml(c.description)}</textarea>
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Copies</h2>
+      <label class="field-label">Copies</label>
+      <input type="number" id="input-cardCopies" class="input mono" value="${c.copies}" min="1">
+      <p class="field-hint">Max copies in play at once, and weight for random draw — more copies means more common.</p>
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Energy</h2>
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">Energy Cost</label>
+          <input type="number" id="input-energyCost" class="input mono" value="${c.energyCost}" min="0">
+        </div>
+        <div class="field">
+          <label class="field-label">Energy Gain</label>
+          <input type="number" id="input-energyGain" class="input mono" value="${c.energyGain}" min="0">
+        </div>
+      </div>
+    </div>
+
+    ${resourcesHtml}
+    ${effectsHtml}
+    ${state.effectModalOpen ? renderEffectModal() : ''}
+  `;
+}
+
+// ============================================================
+// RENDER: EFFECT MODAL
+// ============================================================
+function renderEffectModal() {
+  const draft = state.draftEffect;
+  const type = draft.type;
+  const c = draft.config || {};
+
+  const categories = [
+    ['damage', 'Damage'], ['heal', 'Heal'], ['hpCost', 'HP Cost'],
+    ['nextAttackBuff', 'Next Attack Buff'], ['statBuff', 'Stat Buff'],
+    ['debuff', 'Debuff'], ['dodge', 'Dodge']
+  ];
+
+  const typeGridHtml = `
+    <div class="effect-type-grid">
+      ${categories.map(([key, label]) => `
+        <button class="effect-type-btn ${type === key ? 'active' : ''}" data-action="pick-effect-type" data-effect-type="${key}">${label}</button>
+      `).join('')}
+    </div>
+  `;
+
+  let fieldsHtml = '<p class="field-hint">Choose a type above to configure this effect.</p>';
+
+  if (type === 'damage' || type === 'heal') {
+    const label = type === 'damage' ? 'Damage %' : 'Heal %';
+    const percentId = type === 'damage' ? 'effect-damagePercent' : 'effect-healPercent';
+    const scaleId = type === 'damage' ? 'effect-damageScalesFrom' : 'effect-healScalesFrom';
+    fieldsHtml = `
+      <label class="field-label">${label}</label>
+      <input type="number" id="${percentId}" class="input mono" value="${c.percent ?? (type === 'damage' ? 100 : 50)}" min="0">
+      <label class="field-label">Scales From</label>
+      <select id="${scaleId}" class="input">
+        <option value="attack" ${c.scalesFrom === 'attack' ? 'selected' : ''}>Attack</option>
+        <option value="maxHp" ${c.scalesFrom === 'maxHp' ? 'selected' : ''}>Max HP</option>
+        <option value="currentHp" ${c.scalesFrom === 'currentHp' ? 'selected' : ''}>Current HP</option>
+      </select>
+    `;
+  } else if (type === 'hpCost') {
+    fieldsHtml = `
+      <label class="field-label">Cost Type</label>
+      <select id="effect-hpCostMode" class="input">
+        <option value="flat" ${c.mode === 'flat' ? 'selected' : ''}>Flat HP</option>
+        <option value="percent" ${c.mode === 'percent' ? 'selected' : ''}>Percentage of Max HP</option>
+      </select>
+      <label class="field-label">Amount</label>
+      <input type="number" id="effect-hpCostAmount" class="input mono" value="${c.amount ?? 10}" min="0">
+    `;
+  } else if (type === 'nextAttackBuff') {
+    fieldsHtml = `
+      <label class="field-label">Damage Increase %</label>
+      <input type="number" id="effect-nextAttackPercent" class="input mono" value="${c.increasePercent ?? 50}" min="0">
+      <label class="field-label">Number of Attacks Affected</label>
+      <input type="number" id="effect-nextAttackCount" class="input mono" value="${c.attackCount ?? 1}" min="1">
+    `;
+  } else if (type === 'statBuff') {
+    const stat = c.stat || 'attack';
+    const isPercentOnly = stat === 'critRate' || stat === 'critDamage';
+    fieldsHtml = `
+      <label class="field-label">Stat</label>
+      <select id="effect-statBuffStat" class="input">
+        <option value="attack" ${stat === 'attack' ? 'selected' : ''}>Attack</option>
+        <option value="hp" ${stat === 'hp' ? 'selected' : ''}>HP</option>
+        <option value="critRate" ${stat === 'critRate' ? 'selected' : ''}>Crit Rate</option>
+        <option value="critDamage" ${stat === 'critDamage' ? 'selected' : ''}>Crit Damage</option>
+      </select>
+      ${isPercentOnly ? `
+        <p class="field-hint">Crit stats always buff additively as a percentage.</p>
+      ` : `
+        <label class="field-label">Increase Type</label>
+        <select id="effect-statBuffMode" class="input">
+          <option value="flat" ${c.mode === 'flat' ? 'selected' : ''}>Flat</option>
+          <option value="percent" ${c.mode === 'percent' ? 'selected' : ''}>Percentage</option>
+        </select>
+      `}
+      <label class="field-label">Amount</label>
+      <input type="number" id="effect-statBuffAmount" class="input mono" value="${c.amount ?? 10}">
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">Duration Type</label>
+          <select id="effect-statBuffDurationType" class="input">
+            <option value="turns" ${c.durationType === 'turns' ? 'selected' : ''}>Turns</option>
+            <option value="cardUses" ${c.durationType === 'cardUses' ? 'selected' : ''}>Card Uses</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Duration Value</label>
+          <input type="number" id="effect-statBuffDurationValue" class="input mono" value="${c.durationValue ?? 1}" min="1">
+        </div>
+      </div>
+      <p class="field-hint">Counts down only on the owner's turns or card plays.</p>
+    `;
+  } else if (type === 'debuff') {
+    fieldsHtml = `
+      <label class="field-label">Debuff Type</label>
+      <select id="effect-debuffType" class="input">
+        <option value="healReduction" ${c.debuffType === 'healReduction' ? 'selected' : ''}>Heal Reduction</option>
+        <option value="damageReduction" ${c.debuffType === 'damageReduction' ? 'selected' : ''}>Damage Reduction</option>
+        <option value="attackReduction" ${c.debuffType === 'attackReduction' ? 'selected' : ''}>Current Attack Reduction</option>
+        <option value="critRateReduction" ${c.debuffType === 'critRateReduction' ? 'selected' : ''}>Crit Rate Reduction</option>
+        <option value="critDamageReduction" ${c.debuffType === 'critDamageReduction' ? 'selected' : ''}>Crit Damage Reduction</option>
+        <option value="dodgeReduction" ${c.debuffType === 'dodgeReduction' ? 'selected' : ''}>Dodge Chance Reduction</option>
+      </select>
+      <label class="field-label">Reduction %</label>
+      <input type="number" id="effect-debuffPercent" class="input mono" value="${c.percent ?? 20}" min="0">
+      <div class="field-grid">
+        <div class="field">
+          <label class="field-label">Duration Type</label>
+          <select id="effect-debuffDurationType" class="input">
+            <option value="turns" ${c.durationType === 'turns' ? 'selected' : ''}>Turns</option>
+            <option value="cardUses" ${c.durationType === 'cardUses' ? 'selected' : ''}>Card Uses</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label">Duration Value</label>
+          <input type="number" id="effect-debuffDurationValue" class="input mono" value="${c.durationValue ?? 1}" min="1">
+        </div>
+      </div>
+      <p class="field-hint">Applies to the enemy and counts down on their turns/card uses.</p>
+    `;
+  } else if (type === 'dodge') {
+    fieldsHtml = `
+      <label class="field-label">Success Chance %</label>
+      <input type="number" id="effect-dodgeChance" class="input mono" value="${c.chancePercent ?? 25}" min="0" max="100">
+      <label class="field-label">Recovery Target</label>
+      <select id="effect-dodgeRecoveryTarget" class="input">
+        <option value="previousCard" ${c.recoveryTarget === 'previousCard' ? 'selected' : ''}>Previous enemy card</option>
+        <option value="previousTurn" ${c.recoveryTarget === 'previousTurn' ? 'selected' : ''}>Previous enemy turn</option>
+      </select>
+    `;
+  }
+
+  return `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2 class="modal-title">${state.editingEffectId ? 'Edit Effect' : 'New Effect'}</h2>
+        ${typeGridHtml}
+        ${fieldsHtml}
+        <div class="modal-actions">
+          <button class="btn-secondary" data-action="close-effect-modal">Cancel</button>
+          <button class="btn-primary" data-action="save-effect" ${!type ? 'disabled' : ''}>Save</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// PLAY MODE: SETUP DATA (deck pick, turn limit, weighted hand draw)
+// ============================================================
+
+// Weighted by each card's Copies value, same spec as the card editor's
+// hint: a card stops being eligible once it's been drawn `copies` times
+// in this batch. Reused later (Phase 5) for in-battle card refills by
+// passing in the cards already held as `priorCounts`.
+function generateCardPool(deck, count, priorCounts) {
+  const drawnCounts = priorCounts ? { ...priorCounts } : {};
+  const results = [];
+  for (let i = 0; i < count; i++) {
+    const eligible = deck.cards.filter(card => (drawnCounts[card.id] || 0) < card.copies);
+    if (eligible.length === 0) break;
+    const totalWeight = eligible.reduce((sum, card) => sum + card.copies, 0);
+    let r = Math.random() * totalWeight;
+    let chosen = null;
+    for (const card of eligible) {
+      if (r < card.copies) { chosen = card; break; }
+      r -= card.copies;
+    }
+    if (!chosen) chosen = eligible[eligible.length - 1];
+    drawnCounts[chosen.id] = (drawnCounts[chosen.id] || 0) + 1;
+    results.push(chosen);
+  }
+  return results;
+}
+
+function makeBattlePlayer(deck, hand) {
+  return {
+    deckId: deck.id,
+    deckName: deck.name,
+    appearance: { ...deck.appearance },
+    baseStats: { ...deck.baseStats },
+    resourceDefs: deck.resources.map(r => ({ ...r })),
+    hand: hand.map(card => ({
+      ...card,
+      effects: (card.effects || []).map(ef => ({ ...ef, config: { ...ef.config } }))
+    })),
+    // Runtime battle state — mutated by the engine below as cards are played
+    currentHp: deck.baseStats.hp,
+    effectiveMaxHp: deck.baseStats.hp,
+    currentAttack: deck.baseStats.attack,
+    currentCritRate: deck.baseStats.critRate,
+    currentCritDamage: deck.baseStats.critDamage,
+    currentEnergy: 0,
+    resources: {},
+    activeBuffs: [],       // stat buffs: { id, type:'statBuff', config, remaining, sourceCardName }
+    activeDebuffs: [],      // { id, type:'debuff', config, remaining, sourceCardName }
+    nextAttackBuffs: [],    // { id, type:'nextAttackBuff', config, remainingAttacks, sourceCardName }
+    lastCardDamage: 0,      // for Dodge: damage from the most recent enemy card
+    lastTurnDamage: 0,      // for Dodge: total damage taken during the enemy's last completed turn
+    turnDamageAccum: 0      // running total while it's NOT this player's turn
+  };
+}
+
+function buildBattleFromSetup() {
+  const p1Deck = getDeck(state.playSetup.player1DeckId);
+  const p2Deck = getDeck(state.playSetup.player2DeckId);
+  const battle = {
+    turnLimitEnabled: state.playSetup.turnLimitEnabled,
+    turnLimitValue: state.playSetup.turnLimitValue,
+    currentTurnPlayerIndex: 0,
+    turnNumber: 1,
+    winner: null,
+    log: [],
+    players: [
+      makeBattlePlayer(p1Deck, state.playSetup.player1Hand),
+      makeBattlePlayer(p2Deck, state.playSetup.player2Hand)
+    ]
+  };
+  battle.players[0].currentEnergy = battle.players[0].baseStats.turnEnergy;
+  logEvent(battle, `Battle begins — Turn 1: ${battle.players[0].deckName}`);
+  return battle;
+}
+
+function logEvent(battle, message) {
+  battle.log = battle.log || [];
+  battle.log.push(message);
+}
+
+// Recomputes derived stats from base + every active buff/debuff. Called
+// any time a buff/debuff is applied or expires, so displayed stats are
+// always current per the spec's "update immediately" requirement.
+function recomputeStats(player) {
+  let attack = player.baseStats.attack, attackPct = 0;
+  let critRate = player.baseStats.critRate;
+  let critDamage = player.baseStats.critDamage;
+  let maxHp = player.baseStats.hp, maxHpPct = 0;
+
+  (player.activeBuffs || []).forEach(b => {
+    const c = b.config;
+    if (c.stat === 'attack') { if (c.mode === 'flat') attack += c.amount; else attackPct += c.amount; }
+    else if (c.stat === 'hp') { if (c.mode === 'flat') maxHp += c.amount; else maxHpPct += c.amount; }
+    else if (c.stat === 'critRate') critRate += c.amount;
+    else if (c.stat === 'critDamage') critDamage += c.amount;
+  });
+  (player.activeDebuffs || []).forEach(d => {
+    const c = d.config;
+    if (c.debuffType === 'attackReduction') attackPct -= c.percent;
+    else if (c.debuffType === 'critRateReduction') critRate -= c.percent;
+    else if (c.debuffType === 'critDamageReduction') critDamage -= c.percent;
+  });
+
+  player.currentAttack = Math.max(0, Math.round(attack * (1 + attackPct / 100)));
+  player.currentCritRate = Math.max(0, Math.round(critRate * 10) / 10);
+  player.currentCritDamage = Math.max(0, Math.round(critDamage * 10) / 10);
+  player.effectiveMaxHp = Math.max(1, Math.round(maxHp * (1 + maxHpPct / 100)));
+  player.currentHp = Math.min(player.currentHp, player.effectiveMaxHp);
+}
+
+function getScalingStatValue(player, scalesFrom) {
+  if (scalesFrom === 'maxHp') return player.effectiveMaxHp;
+  if (scalesFrom === 'currentHp') return player.currentHp;
+  return player.currentAttack;
+}
+
+// Debuffs always reduce the debuffed player's OWN future effectiveness
+// (their damage dealt, healing received, dodge success), so this always
+// reads off `player`'s own activeDebuffs regardless of who applied them.
+function getDebuffPercent(player, debuffType) {
+  return (player.activeDebuffs || [])
+    .filter(d => d.config.debuffType === debuffType)
+    .reduce((sum, d) => sum + d.config.percent, 0);
+}
+
+function canAffordCard(player, card) {
+  if (player.currentEnergy < card.energyCost) return false;
+  for (const resDef of player.resourceDefs) {
+    const cost = card.resourceCosts[resDef.id] || 0;
+    if (cost > 0 && (player.resources[resDef.id] || 0) < cost) return false;
+  }
+  return true;
+}
+
+// Card-use durations tick only for the player who just played a card —
+// covers both their own buffs (owner) and any debuffs sitting on them
+// (affected player), which is exactly the spec's "only that player's
+// card plays reduce it" rule for both cases.
+function tickCardUseDurations(battle, player) {
+  player.activeBuffs = (player.activeBuffs || []).filter(b => {
+    if (b.config.durationType !== 'cardUses') return true;
+    b.remaining -= 1;
+    if (b.remaining <= 0) { logEvent(battle, `${player.deckName}'s ${BUFF_STAT_LABELS[b.config.stat]} buff expired`); return false; }
+    return true;
+  });
+  player.activeDebuffs = (player.activeDebuffs || []).filter(d => {
+    if (d.config.durationType !== 'cardUses') return true;
+    d.remaining -= 1;
+    if (d.remaining <= 0) { logEvent(battle, `${player.deckName}'s ${DEBUFF_TYPE_LABELS[d.config.debuffType]} debuff expired`); return false; }
+    return true;
+  });
+  recomputeStats(player);
+}
+
+// Turn durations tick only when the player who owns/is-affected-by them
+// ends their OWN turn.
+function tickTurnDurations(battle, player) {
+  player.activeBuffs = (player.activeBuffs || []).filter(b => {
+    if (b.config.durationType !== 'turns') return true;
+    b.remaining -= 1;
+    if (b.remaining <= 0) { logEvent(battle, `${player.deckName}'s ${BUFF_STAT_LABELS[b.config.stat]} buff expired`); return false; }
+    return true;
+  });
+  player.activeDebuffs = (player.activeDebuffs || []).filter(d => {
+    if (d.config.durationType !== 'turns') return true;
+    d.remaining -= 1;
+    if (d.remaining <= 0) { logEvent(battle, `${player.deckName}'s ${DEBUFF_TYPE_LABELS[d.config.debuffType]} debuff expired`); return false; }
+    return true;
+  });
+  recomputeStats(player);
+}
+
+function checkBattleEnd(battle) {
+  if (battle.winner != null) return;
+  const [p1, p2] = battle.players;
+  if (p1.currentHp <= 0 && p2.currentHp <= 0) {
+    logEvent(battle, `${p1.deckName} was defeated`);
+    logEvent(battle, `${p2.deckName} was defeated`);
+    battle.winner = 'draw';
+    logEvent(battle, 'Draw — both players fell!');
+  } else if (p1.currentHp <= 0) {
+    logEvent(battle, `${p1.deckName} was defeated`);
+    battle.winner = 1;
+    logEvent(battle, `Winner: ${p2.deckName}`);
+  } else if (p2.currentHp <= 0) {
+    logEvent(battle, `${p2.deckName} was defeated`);
+    battle.winner = 0;
+    logEvent(battle, `Winner: ${p1.deckName}`);
+  }
+}
+
+// Transient floating combat text (damage/heal popups). Self-cleaning:
+// schedules its own removal so callers never need to track it.
+const FLOATING_NUMBER_MS = 1150;
+function pushFloatingNumber(playerIndex, text, variant) {
+  const id = genId();
+  state.floatingNumbers = state.floatingNumbers || [];
+  state.floatingNumbers.push({ id, playerIndex, text, variant });
+  setTimeout(() => {
+    state.floatingNumbers = (state.floatingNumbers || []).filter(f => f.id !== id);
+    render();
+  }, FLOATING_NUMBER_MS);
+}
+
+function resolveEffect(battle, casterIndex, opponentIndex, card, effect) {
+  const caster = battle.players[casterIndex];
+  const opponent = battle.players[opponentIndex];
+  const c = effect.config;
+  switch (effect.type) {
+    case 'damage': {
+      let dmg = getScalingStatValue(caster, c.scalesFrom) * (c.percent / 100);
+      let attackBuffBonus = 0;
+      caster.nextAttackBuffs = (caster.nextAttackBuffs || []).filter(b => {
+        attackBuffBonus += b.config.increasePercent;
+        b.remainingAttacks -= 1;
+        return b.remainingAttacks > 0;
+      });
+      dmg *= (1 + attackBuffBonus / 100);
+      const isCrit = Math.random() * 100 < caster.currentCritRate;
+      if (isCrit) dmg *= (caster.currentCritDamage / 100);
+      const dmgReduction = getDebuffPercent(caster, 'damageReduction');
+      dmg *= Math.max(0, 1 - dmgReduction / 100);
+      dmg = Math.max(0, Math.round(dmg));
+
+      opponent.currentHp = Math.max(0, opponent.currentHp - dmg);
+      opponent.lastCardDamage = dmg;
+      opponent.turnDamageAccum = (opponent.turnDamageAccum || 0) + dmg;
+      logEvent(battle, `"${card.name}" dealt ${dmg} damage${isCrit ? ' (CRIT)' : ''} to ${opponent.deckName}`);
+      pushFloatingNumber(opponentIndex, `${dmg} DMG`, isCrit ? 'crit' : 'damage');
+      break;
+    }
+    case 'heal': {
+      let heal = getScalingStatValue(caster, c.scalesFrom) * (c.percent / 100);
+      const healReduction = getDebuffPercent(caster, 'healReduction');
+      heal *= Math.max(0, 1 - healReduction / 100);
+      heal = Math.max(0, Math.round(heal));
+      caster.currentHp = Math.min(caster.effectiveMaxHp, caster.currentHp + heal);
+      logEvent(battle, `"${card.name}" healed ${caster.deckName} for ${heal} HP`);
+      if (heal > 0) pushFloatingNumber(casterIndex, `+${heal} HP`, 'heal');
+      break;
+    }
+    case 'hpCost': {
+      const amount = c.mode === 'percent' ? Math.round(caster.effectiveMaxHp * (c.amount / 100)) : c.amount;
+      caster.currentHp = Math.max(0, caster.currentHp - amount);
+      logEvent(battle, `"${card.name}" cost ${caster.deckName} ${amount} HP`);
+      if (amount > 0) pushFloatingNumber(casterIndex, `-${amount} HP`, 'damage');
+      break;
+    }
+    case 'nextAttackBuff': {
+      caster.nextAttackBuffs = caster.nextAttackBuffs || [];
+      caster.nextAttackBuffs.push({ id: genId(), type: 'nextAttackBuff', config: { ...c }, remainingAttacks: c.attackCount, sourceCardName: card.name });
+      logEvent(battle, `${caster.deckName} gained +${c.increasePercent}% damage for ${c.attackCount} attack${c.attackCount === 1 ? '' : 's'}`);
+      break;
+    }
+    case 'statBuff': {
+      caster.activeBuffs.push({ id: genId(), type: 'statBuff', config: { ...c }, remaining: c.durationValue, sourceCardName: card.name });
+      recomputeStats(caster);
+      logEvent(battle, `${caster.deckName} gained a ${BUFF_STAT_LABELS[c.stat]} buff`);
+      break;
+    }
+    case 'debuff': {
+      opponent.activeDebuffs.push({ id: genId(), type: 'debuff', config: { ...c }, remaining: c.durationValue, sourceCardName: card.name });
+      recomputeStats(opponent);
+      logEvent(battle, `${opponent.deckName} was hit with ${DEBUFF_TYPE_LABELS[c.debuffType]}`);
+      break;
+    }
+    case 'dodge': {
+      const reduction = getDebuffPercent(caster, 'dodgeReduction');
+      const chance = Math.max(0, Math.min(100, c.chancePercent - reduction));
+      const success = Math.random() * 100 < chance;
+      if (success) {
+        const restore = c.recoveryTarget === 'previousTurn' ? (caster.lastTurnDamage || 0) : (caster.lastCardDamage || 0);
+        caster.currentHp = Math.min(caster.effectiveMaxHp, caster.currentHp + restore);
+        logEvent(battle, `${caster.deckName} dodged and restored ${restore} HP`);
+        if (restore > 0) pushFloatingNumber(casterIndex, `+${restore} HP`, 'heal');
+      } else {
+        logEvent(battle, `${caster.deckName}'s dodge failed`);
+      }
+      break;
+    }
+  }
+}
+
+function playCard(playerIndex, handIndex) {
+  const battle = state.battle;
+  if (!battle || battle.winner != null) return;
+  if (battle.currentTurnPlayerIndex !== playerIndex) return;
+  const player = battle.players[playerIndex];
+  const opponentIndex = playerIndex === 0 ? 1 : 0;
+  const opponent = battle.players[opponentIndex];
+  const card = player.hand[handIndex];
+  if (!card) return;
+  if (!canAffordCard(player, card)) return;
+
+  player.currentEnergy = player.currentEnergy - card.energyCost + card.energyGain;
+  player.resourceDefs.forEach(resDef => {
+    const cost = card.resourceCosts[resDef.id] || 0;
+    const gain = card.resourceGains[resDef.id] || 0;
+    const current = player.resources[resDef.id] || 0;
+    player.resources[resDef.id] = Math.max(0, Math.min(resDef.maxStacks, current - cost + gain));
+    if (cost > 0) logEvent(battle, `${player.deckName} spent ${cost} ${resDef.name}`);
+    if (gain > 0) logEvent(battle, `${player.deckName} gained ${gain} ${resDef.name}`);
+  });
+
+  (card.effects || []).forEach(effect => resolveEffect(battle, playerIndex, opponentIndex, card, effect));
+  logEvent(battle, `${player.deckName} played "${card.name}"`);
+  tickCardUseDurations(battle, player);
+
+  const deck = getDeck(player.deckId);
+  const priorCounts = {};
+  player.hand.forEach((c, i) => { if (i !== handIndex) priorCounts[c.id] = (priorCounts[c.id] || 0) + 1; });
+  const [replacement] = deck ? generateCardPool(deck, 1, priorCounts) : [];
+  if (replacement) {
+    player.hand[handIndex] = { ...replacement, effects: (replacement.effects || []).map(ef => ({ ...ef, config: { ...ef.config } })) };
+  } else {
+    player.hand.splice(handIndex, 1);
+  }
+
+  recomputeStats(player);
+  recomputeStats(opponent);
+  checkBattleEnd(battle);
+}
+
+// Staged so a card play feels like something happened rather than an
+// instant swap: the tapped card animates out, the slot sits empty for a
+// beat, then playCard() actually runs and the replacement animates in.
+const CARD_OUT_MS = 300;
+const CARD_PAUSE_MS = 180;
+const CARD_IN_MS = 320;
+function startPlayCardAnimation(playerIndex, handIndex) {
+  const battle = state.battle;
+  if (!battle || battle.winner != null) return;
+  if (battle.currentTurnPlayerIndex !== playerIndex) return;
+  if (state.cardAnimation) return;
+  const player = battle.players[playerIndex];
+  const card = player.hand[handIndex];
+  if (!card || !canAffordCard(player, card)) return;
+
+  state.cardAnimation = { phase: 'out', playerIndex, handIndex };
+  render();
+
+  setTimeout(() => {
+    state.cardAnimation = { phase: 'empty', playerIndex, handIndex };
+    render();
+
+    setTimeout(() => {
+      playCard(playerIndex, handIndex);
+      state.cardAnimation = { phase: 'in', playerIndex, handIndex };
+      render();
+
+      setTimeout(() => {
+        state.cardAnimation = null;
+        render();
+      }, CARD_IN_MS);
+    }, CARD_PAUSE_MS);
+  }, CARD_OUT_MS);
+}
+
+function endTurn() {
+  const battle = state.battle;
+  if (!battle || battle.winner != null) return;
+  const endingIndex = battle.currentTurnPlayerIndex;
+  const endingPlayer = battle.players[endingIndex];
+  const startingIndex = endingIndex === 0 ? 1 : 0;
+  const startingPlayer = battle.players[startingIndex];
+
+  logEvent(battle, `${endingPlayer.deckName}'s turn ended`);
+  tickTurnDurations(battle, endingPlayer);
+
+  startingPlayer.lastTurnDamage = startingPlayer.turnDamageAccum || 0;
+  startingPlayer.turnDamageAccum = 0;
+
+  battle.currentTurnPlayerIndex = startingIndex;
+  if (startingIndex === 0) battle.turnNumber += 1;
+  startingPlayer.currentEnergy += startingPlayer.baseStats.turnEnergy;
+  logEvent(battle, `Turn ${battle.turnNumber}: ${startingPlayer.deckName}`);
+
+  if (battle.turnLimitEnabled && battle.turnNumber > battle.turnLimitValue) {
+    const [p1, p2] = battle.players;
+    if (p1.currentHp > p2.currentHp) battle.winner = 0;
+    else if (p2.currentHp > p1.currentHp) battle.winner = 1;
+    else battle.winner = 'draw';
+    logEvent(battle, battle.winner === 'draw' ? 'Turn limit reached — draw!' : `Turn limit reached — ${battle.players[battle.winner].deckName} wins!`);
+  }
+}
+
+function startBattle() {
+  const p1Deck = getDeck(state.playSetup.player1DeckId);
+  const p2Deck = getDeck(state.playSetup.player2DeckId);
+  if (!p1Deck || !p2Deck || p1Deck.cards.length === 0 || p2Deck.cards.length === 0) return;
+  if (state.playSetup.turnLimitEnabled) {
+    const limitInput = document.getElementById('input-turnLimitValue');
+    state.playSetup.turnLimitValue = Math.max(1, intOr(limitInput ? limitInput.value : null, 10));
+  }
+  state.draftHand = { playerIndex: 1, pool: generateCardPool(p1Deck, 10), selectedIndices: [] };
+  state.playView = 'draftHand';
+}
+
+function toggleDraftCard(poolIndex) {
+  const draft = state.draftHand;
+  if (!draft) return;
+  const needed = Math.min(6, draft.pool.length);
+  if (draft.selectedIndices.includes(poolIndex)) {
+    draft.selectedIndices = draft.selectedIndices.filter(i => i !== poolIndex);
+  } else if (draft.selectedIndices.length < needed) {
+    draft.selectedIndices.push(poolIndex);
+  }
+}
+
+function confirmDraftHand() {
+  const draft = state.draftHand;
+  if (!draft) return;
+  const needed = Math.min(6, draft.pool.length);
+  if (draft.selectedIndices.length !== needed) return;
+  const chosenCards = draft.selectedIndices.map(i => draft.pool[i]);
+
+  if (draft.playerIndex === 1) {
+    state.playSetup.player1Hand = chosenCards;
+    const p2Deck = getDeck(state.playSetup.player2DeckId);
+    state.draftHand = { playerIndex: 2, pool: generateCardPool(p2Deck, 10), selectedIndices: [] };
+  } else {
+    state.playSetup.player2Hand = chosenCards;
+    state.battle = buildBattleFromSetup();
+    state.draftHand = null;
+    state.playView = 'ready';
+  }
+}
+
+// ============================================================
+// RENDER: PLAY SETUP
+// ============================================================
+function renderPlaySetup() {
+  const p1Deck = getDeck(state.playSetup.player1DeckId);
+  const p2Deck = getDeck(state.playSetup.player2DeckId);
+  const canStart = !!(p1Deck && p2Deck && p1Deck.cards.length > 0 && p2Deck.cards.length > 0);
+
+  const deckSlot = (player, deck) => deck ? `
+    <div class="list-item" data-action="open-deck-picker" data-player="${player}">
+      <div class="deck-swatch clip-corner-sm" style="background:${deck.appearance.bgColor}; border-color:${deck.appearance.outlineColor}; color:${deck.appearance.textColor}">
+        ${escapeHtml(deck.name.trim().slice(0, 2).toUpperCase() || 'DK')}
+      </div>
+      <div class="list-item-body">
+        <div class="list-item-title">${escapeHtml(deck.name)}</div>
+        <div class="list-item-sub">${deck.cards.length} card${deck.cards.length === 1 ? '' : 's'}</div>
+      </div>
+      <div class="text-btn accent">Change</div>
+    </div>
+  ` : `
+    <div class="deck-picker-empty" data-action="open-deck-picker" data-player="${player}">+ Choose a deck</div>
+  `;
+
+  return `
+    <div class="view-header"><h1>Play</h1></div>
+
+    <div class="form-section">
+      <h2 class="section-title">Player 1 Deck</h2>
+      ${deckSlot(1, p1Deck)}
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Player 2 Deck</h2>
+      ${deckSlot(2, p2Deck)}
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Turn Limit</h2>
+      <div class="toggle-row">
+        <button class="toggle-btn ${!state.playSetup.turnLimitEnabled ? 'active' : ''}" data-action="set-turn-limit-enabled" data-enabled="false">Off</button>
+        <button class="toggle-btn ${state.playSetup.turnLimitEnabled ? 'active' : ''}" data-action="set-turn-limit-enabled" data-enabled="true">On</button>
+      </div>
+      ${state.playSetup.turnLimitEnabled ? `
+        <label class="field-label">Number of Turns</label>
+        <input type="number" id="input-turnLimitValue" class="input mono" value="${state.playSetup.turnLimitValue}" min="1">
+        <p class="field-hint">Highest HP wins when the limit is reached.</p>
+      ` : `
+        <p class="field-hint">Battle continues until one player is defeated.</p>
+      `}
+    </div>
+
+    ${!canStart ? '<p class="empty-hint" style="padding:0 16px;">Both players need a deck with at least one card.</p>' : ''}
+    <button class="btn-primary btn-fab" data-action="start-battle" ${!canStart ? 'disabled' : ''}>Start Battle</button>
+
+    ${state.deckPickerOpen ? renderDeckPickerModal() : ''}
+  `;
+}
+
+function renderDeckPickerModal() {
+  const decks = state.data.decks;
+  const currentId = state.deckPickerForPlayer === 1 ? state.playSetup.player1DeckId : state.playSetup.player2DeckId;
+  return `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2 class="modal-title">Player ${state.deckPickerForPlayer}'s Deck</h2>
+        ${decks.length === 0 ? '<p class="empty-hint">No decks yet — build one in Create mode first.</p>' : `
+          <div class="list" style="padding:0;">
+            ${decks.map(deck => `
+              <div class="list-item ${deck.id === currentId ? 'selected' : ''}" data-action="pick-deck-for-player" data-deck-id="${deck.id}">
+                <div class="deck-swatch clip-corner-sm" style="background:${deck.appearance.bgColor}; border-color:${deck.appearance.outlineColor}; color:${deck.appearance.textColor}">
+                  ${escapeHtml(deck.name.trim().slice(0, 2).toUpperCase() || 'DK')}
+                </div>
+                <div class="list-item-body">
+                  <div class="list-item-title">${escapeHtml(deck.name)}</div>
+                  <div class="list-item-sub">${deck.cards.length} card${deck.cards.length === 1 ? '' : 's'}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `}
+        <div class="modal-actions">
+          <button class="btn-secondary btn-block" data-action="close-deck-picker">Cancel</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// RENDER: DRAFT HAND (10 generated, choose up to 6)
+// ============================================================
+function renderDraftHand() {
+  const draft = state.draftHand;
+  if (!draft) { state.playView = 'setup'; return renderPlaySetup(); }
+  const deckId = draft.playerIndex === 1 ? state.playSetup.player1DeckId : state.playSetup.player2DeckId;
+  const deck = getDeck(deckId);
+  if (!deck) { state.playView = 'setup'; return renderPlaySetup(); }
+
+  const needed = Math.min(6, draft.pool.length);
+  const selectedCount = draft.selectedIndices.length;
+
+  return `
+    <div class="view-header"><h1>Player ${draft.playerIndex} — Choose Hand</h1></div>
+    <p class="field-hint" style="padding:0 16px 12px;">Pick ${needed} card${needed === 1 ? '' : 's'} for your starting hand.</p>
+    <div class="list">
+      ${draft.pool.map((card, index) => {
+        const isSelected = draft.selectedIndices.includes(index);
+        return `
+          <div class="list-item card-list-item clip-corner draft-card ${isSelected ? 'selected' : ''}" data-action="toggle-draft-card" data-pool-index="${index}"
+               style="background:${deck.appearance.bgColor}; color:${deck.appearance.textColor}; border-color:${deck.appearance.outlineColor};">
+            <div class="list-item-body">
+              <div class="list-item-title">${escapeHtml(card.name)}</div>
+              ${card.description ? `<div class="list-item-sub" style="color:inherit; opacity:0.7;">${escapeHtml(truncate(card.description, 64))}</div>` : ''}
+              <div class="badge-row">
+                <span class="badge">${card.energyCost} energy</span>
+                ${(card.effects || []).slice(0, 2).map(ef => `<span class="badge">${escapeHtml(describeEffect(ef))}</span>`).join('')}
+              </div>
+            </div>
+            <div class="draft-check">✓</div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    <button class="btn-primary btn-fab" data-action="confirm-draft-hand" ${selectedCount !== needed ? 'disabled' : ''}>Confirm Hand (${selectedCount}/${needed})</button>
+  `;
+}
+
+// ============================================================
+// RENDER: BATTLE READY (Phase 3 checkpoint — full battle UI in Phase 4)
+// ============================================================
+function renderBattleReady() {
+  const battle = state.battle;
+  if (!battle) { state.playView = 'setup'; return renderPlaySetup(); }
+  const [p1, p2] = battle.players;
+
+  const playerSummary = (p) => `
+    <div class="form-section">
+      <h2 class="section-title">${escapeHtml(p.deckName)}</h2>
+      <div class="badge-row" style="margin-bottom:12px;">
+        <span class="badge">${p.baseStats.hp} HP</span>
+        <span class="badge">${p.baseStats.attack} ATK</span>
+        <span class="badge">${p.baseStats.turnEnergy} energy/turn</span>
+      </div>
+      <div class="list" style="padding:0;">
+        ${p.hand.map(card => renderMiniCardRow(card, p.appearance)).join('')}
+      </div>
+    </div>
+  `;
+
+  return `
+    <div class="view-header"><h1>Battle Ready</h1></div>
+    ${playerSummary(p1)}
+    ${playerSummary(p2)}
+    <div class="form-section">
+      <p class="field-hint">${battle.turnLimitEnabled ? `Turn limit: ${battle.turnLimitValue} turns — highest HP wins at the limit.` : 'No turn limit — battle continues until one player is defeated.'}</p>
+    </div>
+    <div class="form-section" style="padding-top:0;">
+      <button class="btn-primary btn-block" data-action="begin-battle">Begin Battle</button>
+      <button class="btn-secondary btn-block" data-action="restart-setup" style="margin-top:8px;">Start Over</button>
+    </div>
+  `;
+}
+
+function renderMiniCardRow(card, appearance) {
+  return `
+    <div class="list-item" style="background:${appearance.bgColor}; color:${appearance.textColor}; border-color:${appearance.outlineColor};">
+      <div class="list-item-body">
+        <div class="list-item-title">${escapeHtml(card.name)}</div>
+        <div class="list-item-sub" style="color:inherit; opacity:0.7;">${card.energyCost} energy${card.effects && card.effects.length ? ' · ' + card.effects.length + ' effect' + (card.effects.length === 1 ? '' : 's') : ''}</div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// RENDER: BATTLE SCREEN (rotated split-screen, HP, hand, stats)
+// ============================================================
+function renderBattleScreen() {
+  const battle = state.battle;
+  if (!battle) { state.playView = 'ready'; return renderBattleReady(); }
+  return `
+    <div class="battle-screen">
+      <div class="battle-half rotated">${renderPlayerPanel(battle, 1)}</div>
+      <div class="battle-half">${renderPlayerPanel(battle, 0)}</div>
+      <button class="history-tab" data-action="toggle-history">History</button>
+    </div>
+    ${state.activeEffectsOpen ? renderActiveEffectsModal() : ''}
+    ${state.historyOpen ? renderHistoryPanel() : ''}
+  `;
+}
+
+function renderHistoryPanel() {
+  const entries = [...(state.battle.log || [])].reverse();
+  return `
+    <div class="history-panel-overlay">
+      <div class="history-panel">
+        <div class="history-panel-header">
+          <h2>Battle History</h2>
+          <button class="icon-btn" data-action="close-history" aria-label="Close history">✕</button>
+        </div>
+        <div class="history-list">
+          ${entries.length === 0 ? '<p class="empty-hint">Nothing has happened yet.</p>' : entries.map(entry => `<div class="history-entry">${escapeHtml(entry)}</div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPlayerPanel(battle, playerIndex) {
+  const player = battle.players[playerIndex];
+  const battleOver = battle.winner != null;
+  const anim = state.cardAnimation;
+  const uiLocked = anim != null;
+  const isCurrentTurn = !battleOver && battle.currentTurnPlayerIndex === playerIndex;
+  const maxHp = player.effectiveMaxHp;
+  const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, (player.currentHp / maxHp) * 100)) : 0;
+  const hpColor = hpPercent <= 25 ? 'var(--signal)' : 'var(--ember)';
+  const a = player.appearance;
+
+  const handSlots = player.hand.map((card, ci) => {
+    const isAnimatingThis = anim && anim.playerIndex === playerIndex && anim.handIndex === ci;
+    if (isAnimatingThis && anim.phase === 'out') {
+      return `<div class="hand-card clip-corner-sm playing-out" style="background:${a.bgColor}; color:${a.textColor}; border-color:${a.outlineColor};">
+        <div class="hand-card-name">${escapeHtml(card.name)}</div>
+        <div class="hand-card-cost">${card.energyCost}</div>
+      </div>`;
+    }
+    if (isAnimatingThis && anim.phase === 'empty') {
+      return '<div class="hand-card hand-card-empty"></div>';
+    }
+    const enterClass = (isAnimatingThis && anim.phase === 'in') ? 'entering' : '';
+    const playable = !uiLocked && isCurrentTurn && canAffordCard(player, card);
+    return `
+      <div class="hand-card clip-corner-sm ${playable ? 'playable' : 'unaffordable'} ${enterClass}"
+           ${playable ? `data-action="play-card" data-player-index="${playerIndex}" data-hand-index="${ci}"` : ''}
+           style="background:${a.bgColor}; color:${a.textColor}; border-color:${a.outlineColor};">
+        <div class="hand-card-name">${escapeHtml(card.name)}</div>
+        <div class="hand-card-cost">${card.energyCost}</div>
+      </div>
+    `;
+  }).join('');
+  const emptySlots = Array.from({ length: Math.max(0, 6 - player.hand.length) })
+    .map(() => '<div class="hand-card hand-card-empty"></div>').join('');
+
+  const resourceChips = player.resourceDefs.map(r => `
+    <div class="stat-chip"><span class="stat-label">${escapeHtml(r.name)}</span><span class="stat-value">${player.resources[r.id] || 0}/${r.maxStacks}</span></div>
+  `).join('');
+
+  let statusBadge = '';
+  if (battleOver) {
+    if (battle.winner === 'draw') statusBadge = '<span class="turn-badge">Draw</span>';
+    else if (battle.winner === playerIndex) statusBadge = '<span class="turn-badge">🏆 Winner</span>';
+    else statusBadge = '<span class="turn-badge" style="color:var(--ink-faint); border-color:var(--line-bright); background:transparent;">Defeated</span>';
+  } else if (isCurrentTurn) {
+    statusBadge = '<span class="turn-badge">Your Turn</span>';
+  }
+
+  const actionsHtml = battleOver ? `
+    <button class="btn-primary btn-block" data-action="exit-battle">Return to Setup</button>
+  ` : `
+    <button class="btn-secondary" data-action="open-active-effects" data-player-index="${playerIndex}" ${uiLocked ? 'disabled' : ''}>Active Effects</button>
+    <button class="btn-primary" data-action="end-turn" data-player-index="${playerIndex}" ${(isCurrentTurn && !uiLocked) ? '' : 'disabled'}>End Turn</button>
+  `;
+
+  const floatingHtml = (state.floatingNumbers || []).filter(f => f.playerIndex === playerIndex).map(f => `
+    <div class="floating-number ${f.variant}">
+      <div class="floating-number-main">${escapeHtml(f.text)}</div>
+      ${f.variant === 'crit' ? '<div class="floating-number-crit">CRIT!</div>' : ''}
+    </div>
+  `).join('');
+
+  return `
+    <div class="battle-hp">
+      ${floatingHtml}
+      <div class="battle-hp-bar-track"><div class="battle-hp-bar-fill" style="width:${hpPercent}%; background:${hpColor};"></div></div>
+      <div class="battle-hp-value">${player.currentHp} / ${maxHp} HP</div>
+    </div>
+    <div class="battle-hand">${handSlots}${emptySlots}</div>
+    <div class="battle-stats-block">
+      <div class="battle-panel-header">
+        <span class="battle-player-label">Player ${playerIndex + 1} · ${escapeHtml(player.deckName)}</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          ${statusBadge}
+          ${playerIndex === 0 ? '<button class="icon-btn" data-action="exit-battle" aria-label="Exit battle">✕</button>' : ''}
+        </div>
+      </div>
+      <div class="battle-stats">
+        <div class="stat-chip"><span class="stat-label">ATK</span><span class="stat-value">${player.currentAttack}</span></div>
+        <div class="stat-chip"><span class="stat-label">Crit</span><span class="stat-value">${player.currentCritRate}%</span></div>
+        <div class="stat-chip"><span class="stat-label">Crit Dmg</span><span class="stat-value">${player.currentCritDamage}%</span></div>
+        <div class="stat-chip"><span class="stat-label">Energy</span><span class="stat-value">${player.currentEnergy}</span></div>
+        ${resourceChips}
+      </div>
+      <div class="battle-actions">${actionsHtml}</div>
+    </div>
+  `;
+}
+
+function renderActiveEffectEntry(effect) {
+  const isDebuff = effect.type === 'debuff';
+  const kind = isDebuff ? 'Debuff' : 'Buff';
+  let name, statChange, durationLine;
+
+  if (effect.type === 'nextAttackBuff') {
+    name = 'Next Attack Damage';
+    statChange = `+${effect.config.increasePercent}% damage`;
+    durationLine = `${effect.remainingAttacks} attack${effect.remainingAttacks === 1 ? '' : 's'} remaining`;
+  } else if (effect.type === 'statBuff') {
+    name = `${BUFF_STAT_LABELS[effect.config.stat]} Buff`;
+    const sign = effect.config.amount >= 0 ? '+' : '';
+    statChange = effect.config.mode === 'percent' ? `${sign}${effect.config.amount}%` : `${sign}${effect.config.amount}`;
+    durationLine = effect.config.durationType === 'turns'
+      ? `${effect.remaining} turn${effect.remaining === 1 ? '' : 's'} remaining`
+      : `${effect.remaining} card use${effect.remaining === 1 ? '' : 's'} remaining`;
+  } else {
+    name = DEBUFF_TYPE_LABELS[effect.config.debuffType];
+    statChange = `-${effect.config.percent}%`;
+    durationLine = effect.config.durationType === 'turns'
+      ? `${effect.remaining} turn${effect.remaining === 1 ? '' : 's'} remaining`
+      : `${effect.remaining} card use${effect.remaining === 1 ? '' : 's'} remaining`;
+  }
+
+  return `
+    <div class="list-item">
+      <div class="list-item-body">
+        <div class="effect-title">${escapeHtml(name)} <span class="badge" style="margin-left:6px; ${isDebuff ? 'border-color:var(--signal); color:var(--signal);' : ''}">${kind}</span></div>
+        <div class="list-item-sub">${escapeHtml(statChange)} · ${escapeHtml(durationLine)}</div>
+        <div class="list-item-sub" style="opacity:0.65;">Source: ${escapeHtml(effect.sourceCardName || 'Unknown')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderActiveEffectsModal() {
+  const idx = state.activeEffectsPlayerIndex;
+  const player = state.battle.players[idx];
+  const all = [...(player.activeBuffs || []), ...(player.activeDebuffs || []), ...(player.nextAttackBuffs || [])];
+  return `
+    <div class="modal-overlay">
+      <div class="modal">
+        <h2 class="modal-title">Player ${idx + 1} — Active Effects</h2>
+        ${all.length === 0 ? '<p class="empty-hint">No active buffs or debuffs.</p>' : `
+          <div class="list" style="padding:0;">${all.map(renderActiveEffectEntry).join('')}</div>
+        `}
+        <div class="modal-actions">
+          <button class="btn-secondary btn-block" data-action="close-active-effects">Close</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// MAIN RENDER DISPATCH
+// ============================================================
+function render() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+  });
+
+  const root = document.getElementById('view-root');
+
+  if (state.mode === 'play') {
+    const topNav = document.querySelector('.top-nav');
+    if (topNav) topNav.classList.toggle('hidden', state.playView === 'battle');
+    let playHtml;
+    switch (state.playView) {
+      case 'draftHand': playHtml = renderDraftHand(); break;
+      case 'ready': playHtml = renderBattleReady(); break;
+      case 'battle': playHtml = renderBattleScreen(); break;
+      default: playHtml = renderPlaySetup();
+    }
+    root.innerHTML = playHtml;
+    return;
+  }
+
+  let html;
+  switch (state.view) {
+    case 'deckSettings': html = renderDeckSettings(); break;
+    case 'cardList': html = renderCardList(); break;
+    case 'cardEditor': html = renderCardEditor(); break;
+    default: html = renderDeckList();
+  }
+  root.innerHTML = html;
+
+  if (state.view === 'deckSettings') attachDeckSettingsListeners();
+  if (state.view === 'cardEditor') attachCardEditorListeners();
+}
+
+function attachDeckSettingsListeners() {
+  const bg = document.getElementById('input-bgColor');
+  const text = document.getElementById('input-textColor');
+  const outline = document.getElementById('input-outlineColor');
+  const nameInput = document.getElementById('input-deckName');
+  const preview = document.getElementById('card-preview');
+  if (!preview || !bg || !text || !outline) return;
+
+  const updateColors = () => {
+    preview.style.background = bg.value;
+    preview.style.color = text.value;
+    preview.style.borderColor = outline.value;
+  };
+  bg.addEventListener('input', updateColors);
+  text.addEventListener('input', updateColors);
+  outline.addEventListener('input', updateColors);
+
+  nameInput?.addEventListener('input', () => {
+    const nameEl = preview.querySelector('.preview-name');
+    if (nameEl) nameEl.textContent = nameInput.value || 'Card Name';
+  });
+}
+
+function attachCardEditorListeners() {
+  if (state.effectModalOpen) attachEffectModalListeners();
+}
+
+function attachEffectModalListeners() {
+  // The Stat select is the one field whose choice changes which other
+  // fields are shown (crit stats hide the flat/percent toggle), so it
+  // needs a live listener rather than being read only at save time.
+  const statSelect = document.getElementById('effect-statBuffStat');
+  if (statSelect) {
+    statSelect.addEventListener('change', () => {
+      const stat = statSelect.value;
+      state.draftEffect.config.stat = stat;
+      if (stat === 'critRate' || stat === 'critDamage') {
+        state.draftEffect.config.mode = 'percent';
+      }
+      render();
+    });
+  }
+}
+
+// ============================================================
+// FORM SAVE HANDLERS
+// ============================================================
+function saveDeckForm() {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) return;
+  const name = document.getElementById('input-deckName').value.trim() || 'Unnamed Deck';
+  const baseStats = {
+    hp: Math.max(1, numOr(document.getElementById('input-baseHp').value, 100)),
+    attack: Math.max(0, numOr(document.getElementById('input-baseAttack').value, 0)),
+    critRate: Math.max(0, numOr(document.getElementById('input-baseCritRate').value, 0)),
+    critDamage: Math.max(0, numOr(document.getElementById('input-baseCritDamage').value, 100)),
+    turnEnergy: Math.max(0, numOr(document.getElementById('input-turnEnergy').value, 0))
+  };
+  const appearance = {
+    bgColor: document.getElementById('input-bgColor').value,
+    textColor: document.getElementById('input-textColor').value,
+    outlineColor: document.getElementById('input-outlineColor').value
+  };
+  updateDeck(deck.id, { name, baseStats, appearance });
+  state.view = 'deckList';
+  state.activeDeckId = null;
+  render();
+}
+
+function saveResourceForm() {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) return;
+  const name = document.getElementById('input-resourceName').value.trim() || 'Resource';
+  const maxStacks = Math.max(1, intOr(document.getElementById('input-resourceMax').value, 10));
+  if (state.editingResourceId) {
+    updateResource(deck.id, state.editingResourceId, { name, maxStacks });
+  } else {
+    addResource(deck.id, name, maxStacks);
+  }
+  state.resourceModalOpen = false;
+  state.editingResourceId = null;
+  render();
+}
+
+function saveCardForm() {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) return;
+  const name = document.getElementById('input-cardName').value.trim() || 'New Card';
+  const description = document.getElementById('input-cardDesc').value;
+  const copies = Math.max(1, intOr(document.getElementById('input-cardCopies').value, 1));
+  const energyCost = Math.max(0, intOr(document.getElementById('input-energyCost').value, 0));
+  const energyGain = Math.max(0, intOr(document.getElementById('input-energyGain').value, 0));
+
+  const resourceCosts = {};
+  const resourceGains = {};
+  document.querySelectorAll('.resource-cost-input').forEach(input => {
+    resourceCosts[input.dataset.resourceId] = Math.max(0, intOr(input.value, 0));
+  });
+  document.querySelectorAll('.resource-gain-input').forEach(input => {
+    resourceGains[input.dataset.resourceId] = Math.max(0, intOr(input.value, 0));
+  });
+
+  if (state.activeCardId) {
+    const card = deck.cards.find(c => c.id === state.activeCardId);
+    Object.assign(card, { name, description, copies, energyCost, energyGain, resourceCosts, resourceGains, effects: state.draftCardEffects });
+  } else {
+    deck.cards.unshift({
+      id: genId(), name, description, copies, energyCost, energyGain,
+      resourceCosts, resourceGains, effects: state.draftCardEffects
+    });
+  }
+  saveData();
+  state.view = 'cardList';
+  state.activeCardId = null;
+  render();
+}
+
+// ============================================================
+// EFFECT FORM SAVE / READ
+// ============================================================
+function readEffectConfigFromDom(type) {
+  const val = id => { const el = document.getElementById(id); return el ? el.value : null; };
+  switch (type) {
+    case 'damage':
+      return { percent: Math.max(0, numOr(val('effect-damagePercent'), 100)), scalesFrom: val('effect-damageScalesFrom') || 'attack' };
+    case 'heal':
+      return { percent: Math.max(0, numOr(val('effect-healPercent'), 50)), scalesFrom: val('effect-healScalesFrom') || 'maxHp' };
+    case 'hpCost':
+      return { mode: val('effect-hpCostMode') || 'flat', amount: Math.max(0, numOr(val('effect-hpCostAmount'), 0)) };
+    case 'nextAttackBuff':
+      return { increasePercent: Math.max(0, numOr(val('effect-nextAttackPercent'), 50)), attackCount: Math.max(1, intOr(val('effect-nextAttackCount'), 1)) };
+    case 'statBuff': {
+      const stat = state.draftEffect.config.stat || 'attack';
+      const isPercentOnly = stat === 'critRate' || stat === 'critDamage';
+      return {
+        stat,
+        mode: isPercentOnly ? 'percent' : (val('effect-statBuffMode') || 'flat'),
+        amount: numOr(val('effect-statBuffAmount'), 0),
+        durationType: val('effect-statBuffDurationType') || 'turns',
+        durationValue: Math.max(1, intOr(val('effect-statBuffDurationValue'), 1))
+      };
+    }
+    case 'debuff':
+      return {
+        debuffType: val('effect-debuffType') || 'damageReduction',
+        percent: Math.max(0, numOr(val('effect-debuffPercent'), 0)),
+        durationType: val('effect-debuffDurationType') || 'turns',
+        durationValue: Math.max(1, intOr(val('effect-debuffDurationValue'), 1))
+      };
+    case 'dodge':
+      return {
+        chancePercent: Math.max(0, Math.min(100, numOr(val('effect-dodgeChance'), 0))),
+        recoveryTarget: val('effect-dodgeRecoveryTarget') || 'previousCard'
+      };
+    default:
+      return {};
+  }
+}
+
+function saveEffectForm() {
+  const type = state.draftEffect.type;
+  if (!type) return;
+  const config = readEffectConfigFromDom(type);
+
+  if (state.editingEffectId) {
+    const idx = state.draftCardEffects.findIndex(ef => ef.id === state.editingEffectId);
+    if (idx !== -1) state.draftCardEffects[idx] = { id: state.editingEffectId, type, config };
+  } else {
+    state.draftCardEffects.push({ id: genId(), type, config });
+  }
+  state.effectModalOpen = false;
+  state.draftEffect = null;
+  state.editingEffectId = null;
+  render();
+}
+
+// ============================================================
+// DELETE CONFIRMATIONS
+// ============================================================
+function confirmDeleteDeck(deckId) {
+  const deck = getDeck(deckId);
+  if (!deck) return;
+  if (confirm(`Delete "${deck.name}"? This removes all its cards and resources.`)) {
+    deleteDeck(deckId);
+    render();
+  }
+}
+
+function confirmDeleteResource(resourceId) {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) return;
+  const res = deck.resources.find(r => r.id === resourceId);
+  if (!res) return;
+  if (confirm(`Delete resource "${res.name}"? This removes it from all cards in this deck.`)) {
+    deleteResource(deck.id, resourceId);
+    render();
+  }
+}
+
+function confirmDeleteCard(cardId) {
+  const deck = getDeck(state.activeDeckId);
+  if (!deck) return;
+  const card = deck.cards.find(c => c.id === cardId);
+  if (!card) return;
+  if (confirm(`Delete card "${card.name}"?`)) {
+    deck.cards = deck.cards.filter(c => c.id !== cardId);
+    saveData();
+    render();
+  }
+}
+
+// ============================================================
+// EVENT HANDLING
+// ============================================================
+function handleRootClick(e) {
+  if (e.target.classList.contains('modal-overlay')) {
+    state.resourceModalOpen = false;
+    state.editingResourceId = null;
+    state.effectModalOpen = false;
+    state.draftEffect = null;
+    state.editingEffectId = null;
+    state.deckPickerOpen = false;
+    state.deckPickerForPlayer = null;
+    state.activeEffectsOpen = false;
+    state.activeEffectsPlayerIndex = null;
+    render();
+    return;
+  }
+  if (e.target.classList.contains('history-panel-overlay')) {
+    state.historyOpen = false;
+    render();
+    return;
+  }
+
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  const deckId = el.dataset.deckId;
+  const resourceId = el.dataset.resourceId;
+  const cardId = el.dataset.cardId;
+  const effectId = el.dataset.effectId;
+  const effectType = el.dataset.effectType;
+  const player = el.dataset.player;
+  const pIndex = el.dataset.playerIndex;
+
+  switch (action) {
+    case 'new-deck': {
+      const deck = createDeck('New Deck');
+      state.activeDeckId = deck.id;
+      state.view = 'deckSettings';
+      render();
+      break;
+    }
+    case 'edit-deck':
+      state.activeDeckId = deckId;
+      state.view = 'deckSettings';
+      render();
+      break;
+    case 'delete-deck':
+      confirmDeleteDeck(deckId);
+      break;
+    case 'open-deck':
+      state.activeDeckId = deckId;
+      state.view = 'cardList';
+      render();
+      break;
+    case 'back-to-decks':
+      state.view = 'deckList';
+      state.activeDeckId = null;
+      render();
+      break;
+    case 'back-to-cards':
+      state.view = 'cardList';
+      state.activeCardId = null;
+      render();
+      break;
+    case 'save-deck':
+      saveDeckForm();
+      break;
+    case 'add-resource':
+      state.editingResourceId = null;
+      state.resourceModalOpen = true;
+      render();
+      break;
+    case 'edit-resource':
+      state.editingResourceId = resourceId;
+      state.resourceModalOpen = true;
+      render();
+      break;
+    case 'delete-resource':
+      confirmDeleteResource(resourceId);
+      break;
+    case 'close-modal':
+      state.resourceModalOpen = false;
+      state.editingResourceId = null;
+      render();
+      break;
+    case 'save-resource':
+      saveResourceForm();
+      break;
+    case 'new-card':
+      state.activeCardId = null;
+      state.draftCardEffects = [];
+      state.effectModalOpen = false;
+      state.draftEffect = null;
+      state.editingEffectId = null;
+      state.view = 'cardEditor';
+      render();
+      break;
+    case 'edit-card': {
+      state.activeCardId = cardId;
+      const deck = getDeck(state.activeDeckId);
+      const card = deck && deck.cards.find(c => c.id === cardId);
+      state.draftCardEffects = card ? (card.effects || []).map(ef => ({ id: ef.id, type: ef.type, config: { ...ef.config } })) : [];
+      state.effectModalOpen = false;
+      state.draftEffect = null;
+      state.editingEffectId = null;
+      state.view = 'cardEditor';
+      render();
+      break;
+    }
+    case 'delete-card':
+      confirmDeleteCard(cardId);
+      break;
+    case 'save-card':
+      saveCardForm();
+      break;
+    case 'add-effect':
+      state.draftEffect = { id: null, type: null, config: {} };
+      state.editingEffectId = null;
+      state.effectModalOpen = true;
+      render();
+      break;
+    case 'edit-effect': {
+      const effect = state.draftCardEffects.find(ef => ef.id === effectId);
+      if (!effect) break;
+      state.draftEffect = { id: effect.id, type: effect.type, config: { ...effect.config } };
+      state.editingEffectId = effect.id;
+      state.effectModalOpen = true;
+      render();
+      break;
+    }
+    case 'delete-effect':
+      state.draftCardEffects = state.draftCardEffects.filter(ef => ef.id !== effectId);
+      render();
+      break;
+    case 'pick-effect-type':
+      state.draftEffect.type = effectType;
+      state.draftEffect.config = defaultConfigForType(effectType);
+      render();
+      break;
+    case 'close-effect-modal':
+      state.effectModalOpen = false;
+      state.draftEffect = null;
+      state.editingEffectId = null;
+      render();
+      break;
+    case 'save-effect':
+      saveEffectForm();
+      break;
+    case 'open-deck-picker':
+      state.deckPickerForPlayer = parseInt(player, 10);
+      state.deckPickerOpen = true;
+      render();
+      break;
+    case 'pick-deck-for-player':
+      if (state.deckPickerForPlayer === 1) state.playSetup.player1DeckId = deckId;
+      else if (state.deckPickerForPlayer === 2) state.playSetup.player2DeckId = deckId;
+      state.deckPickerOpen = false;
+      state.deckPickerForPlayer = null;
+      render();
+      break;
+    case 'close-deck-picker':
+      state.deckPickerOpen = false;
+      state.deckPickerForPlayer = null;
+      render();
+      break;
+    case 'set-turn-limit-enabled':
+      state.playSetup.turnLimitEnabled = el.dataset.enabled === 'true';
+      render();
+      break;
+    case 'start-battle':
+      startBattle();
+      render();
+      break;
+    case 'toggle-draft-card':
+      toggleDraftCard(parseInt(el.dataset.poolIndex, 10));
+      render();
+      break;
+    case 'confirm-draft-hand':
+      confirmDraftHand();
+      render();
+      break;
+    case 'restart-setup':
+      state.battle = null;
+      state.draftHand = null;
+      state.playSetup.player1Hand = null;
+      state.playSetup.player2Hand = null;
+      state.playView = 'setup';
+      state.cardAnimation = null;
+      state.floatingNumbers = [];
+      state.historyOpen = false;
+      render();
+      break;
+    case 'begin-battle':
+      state.playView = 'battle';
+      render();
+      break;
+    case 'exit-battle':
+      if (state.battle && state.battle.winner != null) {
+        state.battle = null;
+        state.draftHand = null;
+        state.playSetup.player1Hand = null;
+        state.playSetup.player2Hand = null;
+        state.playView = 'setup';
+      } else {
+        state.playView = 'ready';
+      }
+      state.cardAnimation = null;
+      state.floatingNumbers = [];
+      state.historyOpen = false;
+      render();
+      break;
+    case 'play-card':
+      startPlayCardAnimation(parseInt(pIndex, 10), parseInt(el.dataset.handIndex, 10));
+      break;
+    case 'toggle-history':
+      state.historyOpen = !state.historyOpen;
+      render();
+      break;
+    case 'close-history':
+      state.historyOpen = false;
+      render();
+      break;
+    case 'end-turn':
+      endTurn();
+      render();
+      break;
+    case 'open-active-effects':
+      state.activeEffectsPlayerIndex = parseInt(pIndex, 10);
+      state.activeEffectsOpen = true;
+      render();
+      break;
+    case 'close-active-effects':
+      state.activeEffectsOpen = false;
+      state.activeEffectsPlayerIndex = null;
+      render();
+      break;
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.mode = btn.dataset.mode;
+    state.view = 'deckList';
+    state.activeDeckId = null;
+    render();
+  });
+});
+
+document.getElementById('view-root').addEventListener('click', handleRootClick);
+
+render();
+</script>
+</body>
+</html>
